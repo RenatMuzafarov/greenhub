@@ -1,0 +1,15 @@
+name: greenhub_backend
+description: REST API для застосунку GreenHub (Dart + shelf, JWT).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+dependencies:
+  crypto: ^3.0.8
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
+dev_dependencies:
+  http: ^1.7.0
+  lints: ^6.1.0
+  test: ^1.34.0
