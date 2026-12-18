@@ -19,6 +19,21 @@
 (`AddCommand`, `ResetCommand`, `InvalidCommand`) — sealed-ієрархія гарантує,
 що UI обробляє всі варіанти.
 
+## Лабораторна робота №2 — UI-шар і навігація
+
+* 4 екрани: `LoginScreen`, `RegistrationScreen`, `DashboardScreen`,
+  `ProfileScreen` (`lib/screens/`).
+* Іменовані маршрути (`lib/app/app_routes.dart`): `push`, `pop`,
+  `pushReplacement`, `pushNamedAndRemoveUntil` для виходу з акаунта.
+* Дизайн-система (`lib/theme/`): палітра `AppColors`, відступи `AppSpacing`,
+  тема `AppTheme` (Material 3).
+* Перевикористовувані віджети (`lib/widgets/`): `AuthScaffold`,
+  `AppTextField`, `AdaptiveGrid`, `SensorCard`, `DeviceTile`, `IconBadge` …
+* Адаптивність: `LayoutBuilder` + `AdaptiveGrid` (2 колонки датчиків на
+  телефоні, 4 — на планшеті), `ConstrainedBox` для форм, прокрутка замість
+  overflow. `test/responsive_test.dart` перевіряє 4 екрани × 4 розміри.
+* Усі дані — статичні заглушки (`lib/data/mock_data.dart`).
+
 ## Запуск
 
 ```bash
