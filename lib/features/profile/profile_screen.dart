@@ -1,4 +1,5 @@
 import 'package:greenhub/app/app_routes.dart';
+import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/models/user.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/features/profile/widgets/edit_name_dialog.dart';
@@ -33,10 +34,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _editName(User user) async {
     final name = await EditNameDialog.show(context, user.name);
     if (name == null || name == user.name) return;
-    final saved = await widget.auth.updateProfile(user.copyWith(name: name));
-    if (!mounted) return;
-    setState(() => _user = saved);
-    context.showSuccess("Ім'я оновлено");
+    try {
+      final saved = await widget.auth.updateProfile(user.copyWith(name: name));
+      if (!mounted) return;
+      setState(() => _user = saved);
+      context.showSuccess("Ім'я оновлено");
+    } on AppException catch (e) {
+      if (mounted) context.showError(e.message);
+    }
   }
 
   Future<void> _logout() async {

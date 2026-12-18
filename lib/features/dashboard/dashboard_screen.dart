@@ -1,19 +1,22 @@
 import 'package:greenhub/app/app_routes.dart';
+import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/models/device.dart';
-import 'package:greenhub/domain/models/user.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
 import 'package:greenhub/domain/repositories/sensor_repository.dart';
 import 'package:greenhub/domain/services/network_monitor.dart';
+import 'package:greenhub/features/dashboard/device_actions.dart';
 import 'package:greenhub/features/dashboard/widgets/dashboard_view.dart';
-import 'package:greenhub/features/dashboard/widgets/device_form_sheet.dart';
 import 'package:greenhub/features/dashboard/widgets/live_sensors_section.dart';
 import 'package:greenhub/features/dashboard/widgets/offline_dialog.dart';
-import 'package:greenhub/features/shared/widgets/feedback.dart';
+import 'package:greenhub/features/shared/widgets/error_state.dart';
 import 'package:greenhub/features/shared/widgets/user_avatar_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Головний екран: стан теплиці, датчики та CRUD пристроїв.
+///
+/// Завантаження — через [FutureBuilder] зі станами
+/// «Завантаження / Помилка / Дані».
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     required this.auth,
@@ -32,31 +35,51 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
-  User? _user;
-  List<Device> _devices = const [];
-  bool _loading = true;
+class _DashboardScreenState extends State<DashboardScreen>
+    with DeviceActions<DashboardScreen> {
+  late Future<DashboardData?> _future;
+  DashboardData? _data;
+
+  @override
+  IDeviceRepository get repository => widget.devices;
+
+  @override
+  DashboardData? get data => _data;
+
+  @override
+  void applyDevices(List<Device> devices) {
+    final next = (user: _data!.user, devices: devices);
+    setState(() {
+      _data = next;
+      _future = Future.value(next);
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    _load().then((_) => _warnIfOffline());
+    _future = _fetch();
+    _future.then((_) => _warnIfOffline(), onError: (_) {});
   }
 
-  Future<void> _load() async {
+  Future<DashboardData?> _fetch() async {
     final user = await widget.auth.currentUser();
-    if (!mounted) return;
     if (user == null) {
-      await Navigator.pushReplacementNamed(context, AppRoutes.login);
-      return;
+      if (mounted) {
+        await Navigator.pushReplacementNamed(context, AppRoutes.login);
+      }
+      return null;
     }
     final devices = await widget.devices.fetchAll(user.email);
-    if (!mounted) return;
+    return _data = (user: user, devices: devices);
+  }
+
+  Future<void> _reload() {
+    final next = _fetch();
     setState(() {
-      _user = user;
-      _devices = devices;
-      _loading = false;
+      _future = next;
     });
+    return next.then((_) {}, onError: (_) {});
   }
 
   Future<void> _warnIfOffline() async {
@@ -64,84 +87,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await OfflineDialog.show(context);
   }
 
-  Future<void> _add() async {
-    final draft = await DeviceFormSheet.show(context);
-    if (draft == null) return;
-    final device = await widget.devices.create(
-      ownerEmail: _user!.email,
-      name: draft.name,
-      type: draft.type,
-      zone: draft.zone,
-    );
-    setState(() => _devices = [..._devices, device]);
-    if (mounted) context.showSuccess('Пристрій «${device.name}» додано');
-  }
-
-  Future<void> _edit(Device device) async {
-    final draft = await DeviceFormSheet.show(context, initial: device);
-    if (draft == null) return;
-    await _replace(
-      device.copyWith(name: draft.name, type: draft.type, zone: draft.zone),
-    );
-    if (mounted) context.showSuccess('Зміни збережено');
-  }
-
-  Future<void> _replace(Device updated) async {
-    final saved = await widget.devices.update(updated);
-    setState(() {
-      _devices = [
-        for (final d in _devices)
-          if (d.id == saved.id) saved else d,
-      ];
-    });
-  }
-
-  Future<void> _delete(Device device) async {
-    final ok = await context.confirm(
-      title: 'Видалити пристрій?',
-      message: '«${device.name}» буде видалено без можливості відновлення.',
-      action: 'Видалити',
-    );
-    if (!ok) return;
-    await widget.devices.delete(device.id);
-    setState(() => _devices = _devices.where((d) => d != device).toList());
-    if (mounted) context.showSuccess('Пристрій видалено');
-  }
-
   Future<void> _openProfile() async {
     await Navigator.pushNamed(context, AppRoutes.profile);
-    final user = await widget.auth.currentUser();
-    if (mounted && user != null) setState(() => _user = user);
+    if (mounted) await _reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = _user;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(user == null ? 'GreenHub' : 'Привіт, ${user.firstName}!'),
-        actions: [
-          if (user != null)
-            UserAvatarButton(initials: user.initials, onPressed: _openProfile),
-        ],
-      ),
-      floatingActionButton: _loading
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _add,
-              icon: const Icon(Icons.add),
-              label: const Text('Пристрій'),
+    return FutureBuilder<DashboardData?>(
+      future: _future,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        final user = data?.user;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              user == null ? 'GreenHub' : 'Привіт, ${user.firstName}!',
             ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : DashboardView(
+            actions: [
+              if (user != null)
+                UserAvatarButton(
+                  initials: user.initials,
+                  onPressed: _openProfile,
+                ),
+            ],
+          ),
+          floatingActionButton: data == null
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: addDevice,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Пристрій'),
+                ),
+          body: switch (snapshot) {
+            AsyncSnapshot(:final error?) when data == null => ErrorState(
+              message: error is AppException
+                  ? error.message
+                  : 'Невідома помилка: $error',
+              onRetry: _reload,
+            ),
+            _ when data == null => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            _ => DashboardView(
               sensorsSection: LiveSensorsSection(repository: widget.sensors),
-              devices: _devices,
-              onRefresh: _load,
-              onToggle: (d, on) => _replace(d.copyWith(isOn: on)),
-              onEdit: _edit,
-              onDelete: _delete,
+              devices: data.devices,
+              onRefresh: _reload,
+              onToggle: toggleDevice,
+              onEdit: editDevice,
+              onDelete: deleteDevice,
             ),
+          },
+        );
+      },
     );
   }
 }

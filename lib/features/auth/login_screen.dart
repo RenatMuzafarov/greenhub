@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await widget.auth.login(email: _email.text, password: _password.text);
       if (!mounted) return;
       await Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
-    } on AuthException catch (e) {
+    } on AppException catch (e) {
       if (mounted) context.showError(e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
