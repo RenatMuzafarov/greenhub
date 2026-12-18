@@ -61,6 +61,31 @@ class SqfliteDeviceRepository implements IDeviceRepository {
     await _db.delete(_t, where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Повна заміна кешу пристроїв користувача (після синхронізації).
+  Future<void> replaceAll(String ownerEmail, List<Device> devices) {
+    return _db.transaction((txn) async {
+      await txn.delete(_t, where: 'owner_email = ?', whereArgs: [ownerEmail]);
+      for (final (i, d) in devices.indexed) {
+        await txn.insert(_t, {..._toRow(d), 'created_at': i});
+      }
+    });
+  }
+
+  /// Вставка або оновлення одного запису кешу.
+  Future<void> upsert(Device device) async {
+    final changed = await _db.update(
+      _t,
+      _toRow(device),
+      where: 'id = ?',
+      whereArgs: [device.id],
+    );
+    if (changed > 0) return;
+    await _db.insert(_t, {
+      ..._toRow(device),
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
   static Map<String, Object?> _toRow(Device d) => {
     'id': d.id,
     'owner_email': d.ownerEmail,
