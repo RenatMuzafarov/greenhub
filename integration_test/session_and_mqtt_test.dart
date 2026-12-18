@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:greenhub/app/app_dependencies.dart';
-import 'package:greenhub/app/greenhub_app.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'helpers.dart';
@@ -16,9 +14,7 @@ void main() {
 
   testWidgets('MQTT-показники і підтвердження виходу', (t) async {
     await resetStorage();
-    await t.pumpWidget(
-      GreenHubApp(dependencies: await AppDependencies.create()),
-    );
+    await launchApp(t);
     await settle(t, 1200);
     await startRecording();
 

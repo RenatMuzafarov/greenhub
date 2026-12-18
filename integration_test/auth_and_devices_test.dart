@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:greenhub/app/app_dependencies.dart';
-import 'package:greenhub/app/greenhub_app.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,9 +12,7 @@ void main() {
 
   testWidgets('реєстрація, CRUD пристроїв, вихід і невдалий вхід', (t) async {
     await resetStorage();
-    await t.pumpWidget(
-      GreenHubApp(dependencies: await AppDependencies.create()),
-    );
+    await launchApp(t);
     await settle(t, 1200);
     await startRecording();
     await checkpoint(t, 'r00_login');

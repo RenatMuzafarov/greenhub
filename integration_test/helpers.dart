@@ -1,5 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenhub/app/app_bloc_observer.dart';
+import 'package:greenhub/app/di.dart';
+import 'package:greenhub/app/greenhub_app.dart';
+import 'package:greenhub/features/session/session_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,4 +55,12 @@ Future<void> resetStorage() async {
   await SharedPreferencesAsync().clear();
   await const FlutterSecureStorage().deleteAll();
   await deleteDatabase(p.join(await getDatabasesPath(), 'greenhub.db'));
+}
+
+/// Запуск застосунку так само, як у `main()`: get_it + відновлення сесії.
+Future<void> launchApp(WidgetTester t) async {
+  Bloc.observer = const AppBlocObserver();
+  await configureDependencies();
+  await getIt<SessionCubit>().restore();
+  await t.pumpWidget(const GreenHubApp());
 }

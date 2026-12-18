@@ -133,6 +133,27 @@ dart run bin/server.dart          # http://0.0.0.0:8088/api
 (значення за замовчуванням). Для реального телефона в тій самій мережі:
 `flutter run --dart-define=API_BASE_URL=http://<IP-комп'ютера>:8088/api`.
 
+## Лабораторна робота №6 — State Management (Cubit + get_it)
+
+* **flutter_bloc / Cubit.** Кожна область має свій кубіт з незмінним
+  станом (`Equatable`, `copyWith`, `List.unmodifiable`):
+  `SessionCubit` (сесія, автологін, вихід, 401 → примусовий вихід),
+  `NetworkCubit`, `LoginCubit` / `RegistrationCubit` (поля, валідація,
+  видимість пароля), `DevicesCubit` (завантаження + CRUD), `SensorsCubit`
+  (MQTT), `DeviceFormCubit`, `NameFormCubit`.
+* **UI без стану:** 100% віджетів — `StatelessWidget`, `setState` у UI
+  відсутній; віджети викликають лише методи кубітів (жодного репозиторію).
+  `BlocBuilder` / `BlocConsumer` замінили `FutureBuilder`.
+* **DI — get_it** (`lib/app/di.dart`): сервіси й глобальні кубіти —
+  singleton, кубіти екранів — factory (закриваються разом з `BlocProvider`,
+  підписки скасовуються в `close()`).
+* **Навігація за станом:** після входу/виходу маршрути змінює слухач
+  `SessionCubit` у корені застосунку, а не екрани.
+* `AppBlocObserver` пише в журнал кожен перехід стану (лише debug; пароль
+  у `toString()` прихований).
+* Тести кубітів — `bloc_test` (`test/cubits`), віджет-тести працюють на
+  фейках, зареєстрованих у get_it.
+
 ## Запуск
 
 ```bash
