@@ -1,6 +1,7 @@
 import 'package:greenhub/domain/models/device.dart';
 import 'package:greenhub/features/dashboard/widgets/device_tile.dart';
 import 'package:greenhub/features/dashboard/widgets/empty_devices.dart';
+import 'package:greenhub/features/dashboard/widgets/flashlight_easter_egg.dart';
 import 'package:greenhub/features/dashboard/widgets/greenhouse_summary.dart';
 import 'package:greenhub/features/shared/widgets/adaptive_grid.dart';
 import 'package:greenhub/features/shared/widgets/responsive_center.dart';
@@ -41,6 +42,7 @@ class DashboardView extends StatelessWidget {
               status: 'Показники датчиків — у реальному часі (MQTT)',
               activeDevices: active,
               totalDevices: devices.length,
+              badge: const FlashlightEasterEgg(),
             ),
             const SizedBox(height: 8),
             sensorsSection,

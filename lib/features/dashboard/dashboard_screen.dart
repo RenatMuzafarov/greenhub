@@ -3,6 +3,7 @@ import 'package:greenhub/app/app_routes.dart';
 import 'package:greenhub/app/di.dart';
 import 'package:greenhub/features/dashboard/cubit/devices_cubit.dart';
 import 'package:greenhub/features/dashboard/cubit/devices_state.dart';
+import 'package:greenhub/features/dashboard/cubit/flashlight_cubit.dart';
 import 'package:greenhub/features/dashboard/cubit/sensors_cubit.dart';
 import 'package:greenhub/features/dashboard/widgets/dashboard_view.dart';
 import 'package:greenhub/features/dashboard/widgets/device_form_sheet.dart';
@@ -25,6 +26,7 @@ class DashboardScreen extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => getIt<DevicesCubit>()..load()),
         BlocProvider(create: (_) => getIt<SensorsCubit>()),
+        BlocProvider(create: (_) => getIt<FlashlightCubit>()),
       ],
       child: const BlocListener<DevicesCubit, DevicesState>(
         listener: _onDevicesChanged,

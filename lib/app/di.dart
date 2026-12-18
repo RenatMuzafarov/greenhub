@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:get_it/get_it.dart';
 import 'package:greenhub/app/app_config.dart';
 import 'package:greenhub/data/cache/offline_first_device_repository.dart';
+import 'package:greenhub/data/device/plugin_flashlight.dart';
 import 'package:greenhub/data/local/device_database.dart';
 import 'package:greenhub/data/local/local_auth_repository.dart';
 import 'package:greenhub/data/local/secure_session_storage.dart';
@@ -15,9 +16,11 @@ import 'package:greenhub/data/remote/remote_device_repository.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
 import 'package:greenhub/domain/repositories/sensor_repository.dart';
+import 'package:greenhub/domain/services/flashlight.dart';
 import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/features/auth/cubit/auth_form_cubit.dart';
 import 'package:greenhub/features/dashboard/cubit/devices_cubit.dart';
+import 'package:greenhub/features/dashboard/cubit/flashlight_cubit.dart';
 import 'package:greenhub/features/dashboard/cubit/sensors_cubit.dart';
 import 'package:greenhub/features/session/session_cubit.dart';
 import 'package:greenhub/features/shared/network/network_cubit.dart';
@@ -56,6 +59,7 @@ Future<void> configureDependencies() async {
       topic: AppConfig.sensorTopics,
       clientId: 'greenhub-${Random().nextInt(1 << 32).toRadixString(16)}',
     ),
+    flashlight: const PluginFlashlight(),
   );
 }
 
@@ -65,12 +69,14 @@ void registerServices({
   required IAuthRepository auth,
   required IDeviceRepository devices,
   required ISensorRepository sensors,
+  required IFlashlight flashlight,
 }) {
   getIt
     ..registerSingleton<INetworkMonitor>(network)
     ..registerSingleton<IAuthRepository>(auth)
     ..registerSingleton<IDeviceRepository>(devices)
     ..registerSingleton<ISensorRepository>(sensors)
+    ..registerSingleton<IFlashlight>(flashlight)
     // Глобальні стани — один екземпляр на весь застосунок.
     ..registerLazySingleton(() => SessionCubit(getIt()))
     ..registerLazySingleton(
@@ -81,5 +87,6 @@ void registerServices({
     ..registerFactory(() => LoginCubit(getIt(), getIt(), getIt()))
     ..registerFactory(() => RegistrationCubit(getIt(), getIt(), getIt()))
     ..registerFactory(() => DevicesCubit(getIt(), getIt(), getIt()))
-    ..registerFactory(() => SensorsCubit(getIt()));
+    ..registerFactory(() => SensorsCubit(getIt()))
+    ..registerFactory(() => FlashlightCubit(getIt()));
 }

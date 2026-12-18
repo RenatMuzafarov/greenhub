@@ -9,6 +9,7 @@ class GreenhouseSummary extends StatelessWidget {
     required this.status,
     required this.activeDevices,
     required this.totalDevices,
+    this.badge,
     super.key,
   });
 
@@ -16,6 +17,9 @@ class GreenhouseSummary extends StatelessWidget {
   final String status;
   final int activeDevices;
   final int totalDevices;
+
+  /// Значок праворуч; за замовчуванням — листок.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +54,7 @@ class GreenhouseSummary extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.eco, color: onColor, size: 56),
+            badge ?? const Icon(Icons.eco, color: onColor, size: 56),
           ],
         ),
       ),
