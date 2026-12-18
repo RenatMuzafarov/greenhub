@@ -94,6 +94,45 @@ python tools/sensor_publisher.py --alarm    # перегрів, «Поза но�
 Параметри брокера можна змінити під час збирання:
 `--dart-define=MQTT_HOST=... --dart-define=MQTT_TOPIC_PREFIX=...`.
 
+## Лабораторна робота №5 — REST API та offline-first
+
+Власний сервер `backend/` (Dart, `shelf` + `shelf_router`):
+
+| Метод | Шлях | Опис |
+|---|---|---|
+| POST | `/api/auth/register` | реєстрація → `{token, user}` (201, 409, 422) |
+| POST | `/api/auth/login` | вхід → JWT (200, 401) |
+| GET / PATCH | `/api/me` | профіль поточного користувача |
+| GET / POST | `/api/devices` | список / створення пристрою |
+| PUT / DELETE | `/api/devices/{id}` | зміна / видалення (лише власник) |
+
+* JWT HS256 (`backend/lib/src/jwt.dart`), паролі — PBKDF2-HMAC-SHA256
+  з сіллю; помилки завжди у форматі `{"error": "..."}`.
+* Клієнт: `dio` з перехоплювачами (офлайн-перевірка, `Authorization:
+  Bearer`, журнал), помилки перетворюються на `NetworkException` /
+  `ServerException`.
+* `RemoteAuthRepository`, `RemoteDeviceRepository` реалізують ті самі
+  інтерфейси, що й локальні сховища; вибір — у `AppDependencies`
+  (`--dart-define=DATA_SOURCE=local` повертає локальний режим).
+* **Offline-first:** `OfflineFirstDeviceRepository` бере дані з сервера й
+  оновлює кеш SQLite; без мережі показує кеш, а зміни блокує з
+  повідомленням. Профіль теж кешується — автологін працює офлайн.
+* Головний екран — `FutureBuilder` зі станами «Завантаження / Помилка
+  (кнопка «Повторити») / Дані».
+* HTTP без TLS дозволено лише в debug-збірці (`src/debug/AndroidManifest.xml`).
+
+Запуск сервера:
+
+```bash
+cd backend
+dart pub get
+dart run bin/server.dart          # http://0.0.0.0:8088/api
+```
+
+Емулятор Android звертається до комп'ютера за адресою `10.0.2.2`
+(значення за замовчуванням). Для реального телефона в тій самій мережі:
+`flutter run --dart-define=API_BASE_URL=http://<IP-комп'ютера>:8088/api`.
+
 ## Запуск
 
 ```bash
