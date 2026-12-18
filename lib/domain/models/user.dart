@@ -19,6 +19,19 @@ class User {
       .map((part) => part[0].toUpperCase())
       .join();
 
+  /// Розбір відповіді API (`/me`, `/auth/login`).
+  factory User.fromJson(Map<String, dynamic> json) => User(
+    name: json['name'] as String,
+    email: json['email'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'email': email,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+
   User copyWith({String? name}) =>
       User(name: name ?? this.name, email: email, createdAt: createdAt);
 }

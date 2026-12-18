@@ -43,6 +43,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.3.2
   mqtt_client: ^10.14.0
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

@@ -19,4 +19,17 @@ abstract final class AppConfig {
   static String get sensorTopics => '$topicPrefix/sensor/+';
 
   static const sessionLifetime = Duration(days: 30);
+
+  /// Адреса REST API. `10.0.2.2` — це `localhost` комп'ютера, видимий
+  /// з Android-емулятора. Для телефона: `--dart-define=API_BASE_URL=...`.
+  static const apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8088/api',
+  );
+
+  /// `remote` — REST API (Лаб. 5), `local` — лише пристрій (Лаб. 3–4).
+  static const dataSource = String.fromEnvironment(
+    'DATA_SOURCE',
+    defaultValue: 'remote',
+  );
 }
