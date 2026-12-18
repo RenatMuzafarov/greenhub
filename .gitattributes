@@ -1,0 +1,7 @@
+# Single line-ending style for all platforms (Windows, Linux CI, macOS).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jar binary
+*.ico binary
