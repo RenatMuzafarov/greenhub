@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greenhub/app/greenhub_app.dart';
-import 'package:greenhub/data/mock/mock_sensor_repository.dart';
 import 'package:greenhub/domain/models/sensor_reading.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,29 +9,29 @@ const _banner = "Немає з'єднання з Інтернетом · обм�
 
 void main() {
   testWidgets('плашка зʼявляється і зникає разом із мережею', (t) async {
-    final deps = fakeDependencies();
-    await t.pumpWidget(GreenHubApp(dependencies: deps));
+    final deps = await setUpFakes();
+    await t.pumpWidget(const GreenHubApp());
     await t.pumpAndSettle();
     expect(find.text(_banner), findsNothing);
 
-    (deps.network as FakeNetworkMonitor).set(false);
+    deps.network.set(false);
     await t.pumpAndSettle();
     expect(find.text(_banner), findsOneWidget);
 
-    (deps.network as FakeNetworkMonitor).set(true);
+    deps.network.set(true);
     await t.pumpAndSettle();
     expect(find.text(_banner), findsNothing);
   });
 
   testWidgets('вхід без Інтернету блокується', (t) async {
-    final deps = fakeDependencies(online: false);
+    final deps = await setUpFakes(online: false);
     await deps.auth.register(
       name: 'Ірина',
       email: 'ira@mail.com',
       password: 'a1b2c3d4',
     );
     await deps.auth.logout();
-    await t.pumpWidget(GreenHubApp(dependencies: deps));
+    await t.pumpWidget(const GreenHubApp());
     await t.enterText(
       find.widgetWithText(TextFormField, 'Email'),
       'ira@mail.com',
@@ -45,10 +44,8 @@ void main() {
   });
 
   testWidgets('автологін офлайн: головний екран + попередження', (t) async {
-    final deps = fakeDependencies(signedIn: demoUser, online: false);
-    await t.pumpWidget(
-      GreenHubApp(dependencies: deps, initialRoute: '/dashboard'),
-    );
+    await setUpFakes(signedIn: demoUser, online: false);
+    await t.pumpWidget(const GreenHubApp());
     await t.pumpAndSettle();
     expect(find.text('Офлайн-режим'), findsOneWidget);
     // Автологін відкриває лише головний екран — без «Назад» на вхід.
@@ -57,14 +54,12 @@ void main() {
   });
 
   testWidgets('нові показники з MQTT оновлюють картку', (t) async {
-    final deps = fakeDependencies(signedIn: demoUser);
-    await t.pumpWidget(
-      GreenHubApp(dependencies: deps, initialRoute: '/dashboard'),
-    );
+    final deps = await setUpFakes(signedIn: demoUser);
+    await t.pumpWidget(const GreenHubApp());
     await t.pumpAndSettle();
     expect(find.text('MQTT онлайн'), findsOneWidget);
 
-    (deps.sensors as MockSensorRepository).emit(SensorKind.temperature, 31.2);
+    deps.sensors.emit(SensorKind.temperature, 31.2);
     await t.pumpAndSettle();
     expect(find.text('31.2 °C'), findsOneWidget);
     expect(find.text('Поза нормою!'), findsOneWidget);

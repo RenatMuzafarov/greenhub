@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:greenhub/app/app_dependencies.dart';
 import 'package:greenhub/app/greenhub_app.dart';
 import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/models/device.dart';
@@ -30,16 +29,8 @@ void main() {
   testWidgets('FutureBuilder: завантаження → помилка → повтор → дані', (
     t,
   ) async {
-    final base = fakeDependencies(signedIn: demoUser);
-    final deps = AppDependencies(
-      auth: base.auth,
-      devices: FlakyDevices(1),
-      sensors: base.sensors,
-      network: base.network,
-    );
-    await t.pumpWidget(
-      GreenHubApp(dependencies: deps, initialRoute: '/dashboard'),
-    );
+    await setUpFakes(signedIn: demoUser, devices: FlakyDevices(1));
+    await t.pumpWidget(const GreenHubApp());
     await t.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 

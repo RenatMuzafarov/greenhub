@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greenhub/features/dashboard/dashboard_screen.dart';
-import 'package:greenhub/features/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes/fake_repositories.dart';
@@ -10,18 +9,8 @@ void main() {
     tester.view.physicalSize = const Size(412, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final deps = fakeDependencies(signedIn: demoUser);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: DashboardScreen(
-          auth: deps.auth,
-          devices: deps.devices,
-          sensors: deps.sensors,
-          network: deps.network,
-        ),
-      ),
-    );
+    await setUpFakes(signedIn: demoUser);
+    await tester.pumpWidget(withAppBlocs(const DashboardScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Пристроїв ще немає'), findsOneWidget);
 

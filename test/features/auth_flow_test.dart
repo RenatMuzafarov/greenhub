@@ -12,7 +12,8 @@ Future<void> _type(WidgetTester t, String label, String text) async {
 
 void main() {
   testWidgets('валідація блокує реєстрацію з помилками', (tester) async {
-    await tester.pumpWidget(GreenHubApp(dependencies: fakeDependencies()));
+    await setUpFakes();
+    await tester.pumpWidget(const GreenHubApp());
     await tester.tap(find.text('Зареєструватися'));
     await tester.pumpAndSettle();
 
@@ -34,7 +35,8 @@ void main() {
     tester.view.physicalSize = const Size(412, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(GreenHubApp(dependencies: fakeDependencies()));
+    await setUpFakes();
+    await tester.pumpWidget(const GreenHubApp());
     await tester.tap(find.text('Зареєструватися'));
     await tester.pumpAndSettle();
     await _type(tester, "Ім'я", 'Олена Шевчук');

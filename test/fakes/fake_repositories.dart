@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:greenhub/app/app_dependencies.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:greenhub/app/di.dart';
 import 'package:greenhub/data/mock/mock_sensor_repository.dart';
 import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/models/device.dart';
@@ -10,6 +11,10 @@ import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
 import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/domain/services/session_storage.dart';
+import 'package:greenhub/features/session/session_cubit.dart';
+import 'package:greenhub/features/shared/network/network_cubit.dart';
+import 'package:greenhub/features/shared/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// In-memory реалізації контрактів — завдяки абстракціям UI можна тестувати
 /// без SQLite та SharedPreferences.
@@ -125,10 +130,45 @@ class InMemorySessionStorage implements ISessionStorage {
   Future<void> clear() async => session = null;
 }
 
-AppDependencies fakeDependencies({User? signedIn, bool online = true}) =>
-    AppDependencies(
-      auth: FakeAuthRepository(signedIn: signedIn),
-      devices: FakeDeviceRepository(),
-      sensors: MockSensorRepository(),
-      network: FakeNetworkMonitor(online: online),
-    );
+/// Фейки, зареєстровані в get_it замість справжніх сервісів.
+class Fakes {
+  Fakes({User? signedIn, bool online = true, IDeviceRepository? devices})
+    : auth = FakeAuthRepository(signedIn: signedIn),
+      devices = devices ?? FakeDeviceRepository(),
+      sensors = MockSensorRepository(),
+      network = FakeNetworkMonitor(online: online);
+
+  final FakeAuthRepository auth;
+  final IDeviceRepository devices;
+  final MockSensorRepository sensors;
+  final FakeNetworkMonitor network;
+}
+
+/// Скидає get_it, реєструє фейки й кубіти, відновлює сесію.
+Future<Fakes> setUpFakes({
+  User? signedIn,
+  bool online = true,
+  IDeviceRepository? devices,
+}) async {
+  // Без dispose: кубіти попереднього тесту жили в іншій FakeAsync-зоні,
+  // і очікування їх закриття тут ніколи б не завершилось.
+  await getIt.reset(dispose: false);
+  final fakes = Fakes(signedIn: signedIn, online: online, devices: devices);
+  registerServices(
+    network: fakes.network,
+    auth: fakes.auth,
+    devices: fakes.devices,
+    sensors: fakes.sensors,
+  );
+  await getIt<SessionCubit>().restore();
+  return fakes;
+}
+
+/// Окремий екран з глобальними кубітами (як у GreenHubApp).
+Widget withAppBlocs(Widget screen) => MultiBlocProvider(
+  providers: [
+    BlocProvider.value(value: getIt<SessionCubit>()),
+    BlocProvider.value(value: getIt<NetworkCubit>()),
+  ],
+  child: MaterialApp(theme: AppTheme.light, home: screen),
+);
