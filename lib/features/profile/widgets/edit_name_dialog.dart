@@ -1,8 +1,9 @@
-import 'package:greenhub/domain/validators.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:greenhub/features/profile/cubit/name_form_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Діалог зміни імені з тією ж валідацією, що й під час реєстрації.
-class EditNameDialog extends StatefulWidget {
+/// Діалог зміни імені (стан поля — [NameFormCubit]).
+class EditNameDialog extends StatelessWidget {
   const EditNameDialog({required this.initial, super.key});
 
   final String initial;
@@ -15,47 +16,40 @@ class EditNameDialog extends StatefulWidget {
   }
 
   @override
-  State<EditNameDialog> createState() => _EditNameDialogState();
-}
-
-class _EditNameDialogState extends State<EditNameDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final _controller = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pop(context, _controller.text.trim());
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Зміна імені'),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          validator: Validators.name,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          decoration: const InputDecoration(labelText: "Ім'я"),
-          onFieldSubmitted: (_) => _save(),
-        ),
+    return BlocProvider(
+      create: (_) => NameFormCubit(initial),
+      child: BlocConsumer<NameFormCubit, NameFormState>(
+        listenWhen: (_, b) => b.result != null,
+        listener: (context, s) => Navigator.pop(context, s.result),
+        builder: (context, state) {
+          final cubit = context.read<NameFormCubit>();
+          return AlertDialog(
+            title: const Text('Зміна імені'),
+            content: TextFormField(
+              initialValue: initial,
+              autofocus: true,
+              onChanged: cubit.changed,
+              onFieldSubmitted: (_) => cubit.submit(),
+              decoration: InputDecoration(
+                labelText: "Ім'я",
+                errorText: state.error,
+                errorMaxLines: 2,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Скасувати'),
+              ),
+              TextButton(
+                onPressed: cubit.submit,
+                child: const Text('Зберегти'),
+              ),
+            ],
+          );
+        },
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Скасувати'),
-        ),
-        TextButton(onPressed: _save, child: const Text('Зберегти')),
-      ],
     );
   }
 }

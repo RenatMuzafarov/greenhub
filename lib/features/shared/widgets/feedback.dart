@@ -1,9 +1,6 @@
 import 'package:greenhub/features/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Текст помилки, коли дія вимагає Інтернету.
-const offlineMessage = "Немає з'єднання з Інтернетом. Перевірте мережу";
-
 /// Єдиний стиль повідомлень і підтверджень для всього застосунку.
 extension FeedbackX on BuildContext {
   void showError(String message) => _snack(message, AppColors.danger);

@@ -24,10 +24,12 @@ class MqttSensorRepository implements ISensorRepository {
       ..autoReconnect = true
       ..resubscribeOnAutoReconnect = true
       ..logging(on: false)
-      ..onConnected = (() => _setState(SensorConnection.connected))
-      ..onAutoReconnect = (() => _setState(SensorConnection.connecting))
-      ..onAutoReconnected = (() => _setState(SensorConnection.connected))
-      ..onDisconnected = (() => _setState(SensorConnection.disconnected))
+      ..onConnected = (() => _updateConnection(SensorConnection.connected))
+      ..onAutoReconnect = (() => _updateConnection(SensorConnection.connecting))
+      ..onAutoReconnected = (() =>
+          _updateConnection(SensorConnection.connected))
+      ..onDisconnected = (() =>
+          _updateConnection(SensorConnection.disconnected))
       ..connectionMessage = MqttConnectMessage()
           .withClientIdentifier(clientId)
           .startClean();
@@ -61,13 +63,13 @@ class MqttSensorRepository implements ISensorRepository {
     _wanted = true;
     if (_current != SensorConnection.disconnected) return;
     _retry?.cancel();
-    _setState(SensorConnection.connecting);
+    _updateConnection(SensorConnection.connecting);
     try {
       await _client.connect();
     } on Exception catch (e) {
       dev.log('MQTT connect failed: $e', name: 'mqtt');
       _client.disconnect();
-      _setState(SensorConnection.disconnected);
+      _updateConnection(SensorConnection.disconnected);
       _scheduleRetry();
       return;
     }
@@ -99,7 +101,7 @@ class MqttSensorRepository implements ISensorRepository {
     _retry = Timer(Duration(seconds: seconds), connect);
   }
 
-  void _setState(SensorConnection state) {
+  void _updateConnection(SensorConnection state) {
     _current = state;
     if (!_state.isClosed) _state.add(state);
   }
