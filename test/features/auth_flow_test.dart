@@ -52,6 +52,14 @@ void main() {
     await tester.ensureVisible(find.text('Вийти'));
     await tester.tap(find.text('Вийти'));
     await tester.pumpAndSettle();
+    expect(find.text('Вийти з акаунта?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Вийти'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await _type(tester, 'Email', 'olena@mail.com');
     await _type(tester, 'Пароль', 'wrong1234');

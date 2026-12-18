@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -47,5 +48,6 @@ Future<void> hideKeyboard(WidgetTester t) async {
 /// Чисте сховище перед сценарієм.
 Future<void> resetStorage() async {
   await SharedPreferencesAsync().clear();
+  await const FlutterSecureStorage().deleteAll();
   await deleteDatabase(p.join(await getDatabasesPath(), 'greenhub.db'));
 }

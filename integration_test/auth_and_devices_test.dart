@@ -83,6 +83,13 @@ void main() {
     await settle(t);
     await checkpoint(t, 'r10_profile');
     await tapText(t, 'Вийти');
+    await t.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Вийти'),
+      ),
+    );
+    await settle(t);
 
     await enter(t, 'Email', 'o.koval@greenhub.dev');
     await enter(t, 'Пароль', 'wrongpass1');

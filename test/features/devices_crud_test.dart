@@ -18,6 +18,7 @@ void main() {
           auth: deps.auth,
           devices: deps.devices,
           sensors: deps.sensors,
+          network: deps.network,
         ),
       ),
     );

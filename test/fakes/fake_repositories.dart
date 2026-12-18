@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:greenhub/app/app_dependencies.dart';
 import 'package:greenhub/data/mock/mock_sensor_repository.dart';
 import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/models/device.dart';
+import 'package:greenhub/domain/models/session.dart';
 import 'package:greenhub/domain/models/user.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
+import 'package:greenhub/domain/services/network_monitor.dart';
+import 'package:greenhub/domain/services/session_storage.dart';
 
 /// In-memory реалізації контрактів — завдяки абстракціям UI можна тестувати
 /// без SQLite та SharedPreferences.
@@ -89,8 +94,41 @@ final demoUser = User(
   createdAt: DateTime(2026, 9),
 );
 
-AppDependencies fakeDependencies({User? signedIn}) => AppDependencies(
-  auth: FakeAuthRepository(signedIn: signedIn),
-  devices: FakeDeviceRepository(),
-  sensors: const MockSensorRepository(),
-);
+class FakeNetworkMonitor implements INetworkMonitor {
+  FakeNetworkMonitor({this.online = true});
+
+  bool online;
+  final _changes = StreamController<bool>.broadcast();
+
+  void set(bool value) {
+    online = value;
+    _changes.add(value);
+  }
+
+  @override
+  Future<bool> isOnline() async => online;
+
+  @override
+  Stream<bool> get onStatusChange => _changes.stream;
+}
+
+class InMemorySessionStorage implements ISessionStorage {
+  Session? session;
+
+  @override
+  Future<Session?> read() async => session;
+
+  @override
+  Future<void> write(Session value) async => session = value;
+
+  @override
+  Future<void> clear() async => session = null;
+}
+
+AppDependencies fakeDependencies({User? signedIn, bool online = true}) =>
+    AppDependencies(
+      auth: FakeAuthRepository(signedIn: signedIn),
+      devices: FakeDeviceRepository(),
+      sensors: MockSensorRepository(),
+      network: FakeNetworkMonitor(online: online),
+    );
