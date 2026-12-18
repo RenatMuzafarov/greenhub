@@ -1,9 +1,7 @@
 import 'package:greenhub/domain/models/device.dart';
-import 'package:greenhub/domain/models/sensor_reading.dart';
 import 'package:greenhub/features/dashboard/widgets/device_tile.dart';
 import 'package:greenhub/features/dashboard/widgets/empty_devices.dart';
 import 'package:greenhub/features/dashboard/widgets/greenhouse_summary.dart';
-import 'package:greenhub/features/dashboard/widgets/sensor_card.dart';
 import 'package:greenhub/features/shared/widgets/adaptive_grid.dart';
 import 'package:greenhub/features/shared/widgets/responsive_center.dart';
 import 'package:greenhub/features/shared/widgets/section_header.dart';
@@ -12,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Розмітка головного екрана. Не має стану: усі дані й дії — ззовні.
 class DashboardView extends StatelessWidget {
   const DashboardView({
-    required this.sensors,
+    required this.sensorsSection,
     required this.devices,
     required this.onRefresh,
     required this.onToggle,
@@ -21,7 +19,7 @@ class DashboardView extends StatelessWidget {
     super.key,
   });
 
-  final List<SensorReading> sensors;
+  final Widget sensorsSection;
   final List<Device> devices;
   final Future<void> Function() onRefresh;
   final void Function(Device device, bool isOn) onToggle;
@@ -31,7 +29,6 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = devices.where((d) => d.isOn).length;
-    final alerts = sensors.where((s) => !s.isNormal).length;
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ResponsiveCenter(
@@ -41,16 +38,12 @@ class DashboardView extends StatelessWidget {
           children: [
             GreenhouseSummary(
               name: 'Моя теплиця',
-              status: alerts == 0
-                  ? 'Усі показники в нормі'
-                  : 'Потребують уваги: $alerts',
+              status: 'Показники датчиків — у реальному часі (MQTT)',
               activeDevices: active,
               totalDevices: devices.length,
             ),
-            SectionHeader(title: 'Датчики', trailing: '${sensors.length}'),
-            AdaptiveGrid(
-              children: [for (final s in sensors) SensorCard(reading: s)],
-            ),
+            const SizedBox(height: 8),
+            sensorsSection,
             SectionHeader(
               title: 'Пристрої',
               trailing: '$active з ${devices.length} увімкнено',

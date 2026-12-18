@@ -40,6 +40,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
+    final confirmed = await context.confirm(
+      title: 'Вийти з акаунта?',
+      message: 'Збережену сесію буде видалено — для входу знадобиться пароль.',
+      action: 'Вийти',
+    );
+    if (!confirmed) return;
     await widget.auth.logout();
     if (!mounted) return;
     await Navigator.pushNamedAndRemoveUntil(

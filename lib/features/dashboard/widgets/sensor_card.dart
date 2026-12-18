@@ -5,17 +5,18 @@ import 'package:greenhub/features/shared/ui_mappers.dart';
 import 'package:greenhub/features/shared/widgets/icon_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Картка з поточним показником одного датчика.
+/// Картка датчика. Поки даних немає ([reading] == null) — показує «—».
 class SensorCard extends StatelessWidget {
-  const SensorCard({required this.reading, super.key});
+  const SensorCard({required this.kind, this.reading, super.key});
 
-  final SensorReading reading;
+  final SensorKind kind;
+  final SensorReading? reading;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final kind = reading.kind;
-    final hintColor = reading.isNormal ? kind.color : AppColors.danger;
+    final r = reading;
+    final normal = r?.isNormal ?? true;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.m),
@@ -35,15 +36,19 @@ class SensorCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                reading.formatted,
+                r?.formatted ?? '— ${kind.unit}',
                 style: text.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             Text(
-              reading.isNormal ? kind.norm : 'Поза нормою!',
-              style: text.bodySmall?.copyWith(color: hintColor),
+              r == null
+                  ? 'Очікування даних…'
+                  : (normal ? kind.norm : 'Поза нормою!'),
+              style: text.bodySmall?.copyWith(
+                color: normal ? kind.color : AppColors.danger,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

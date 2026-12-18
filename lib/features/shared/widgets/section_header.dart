@@ -3,10 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 /// Заголовок секції з необов'язковим підписом праворуч.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({required this.title, this.trailing, super.key});
+  const SectionHeader({
+    required this.title,
+    this.trailing,
+    this.trailingWidget,
+    super.key,
+  });
 
   final String title;
   final String? trailing;
+  final Widget? trailingWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +27,7 @@ class SectionHeader extends StatelessWidget {
               style: theme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
+          ?trailingWidget,
           if (trailing != null) Text(trailing!, style: theme.bodyMedium),
         ],
       ),

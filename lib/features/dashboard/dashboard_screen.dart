@@ -1,12 +1,14 @@
 import 'package:greenhub/app/app_routes.dart';
 import 'package:greenhub/domain/models/device.dart';
-import 'package:greenhub/domain/models/sensor_reading.dart';
 import 'package:greenhub/domain/models/user.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
 import 'package:greenhub/domain/repositories/sensor_repository.dart';
+import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/features/dashboard/widgets/dashboard_view.dart';
 import 'package:greenhub/features/dashboard/widgets/device_form_sheet.dart';
+import 'package:greenhub/features/dashboard/widgets/live_sensors_section.dart';
+import 'package:greenhub/features/dashboard/widgets/offline_dialog.dart';
 import 'package:greenhub/features/shared/widgets/feedback.dart';
 import 'package:greenhub/features/shared/widgets/user_avatar_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +19,14 @@ class DashboardScreen extends StatefulWidget {
     required this.auth,
     required this.devices,
     required this.sensors,
+    required this.network,
     super.key,
   });
 
   final IAuthRepository auth;
   final IDeviceRepository devices;
   final ISensorRepository sensors;
+  final INetworkMonitor network;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -31,13 +35,12 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   User? _user;
   List<Device> _devices = const [];
-  List<SensorReading> _sensors = const [];
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _load().then((_) => _warnIfOffline());
   }
 
   Future<void> _load() async {
@@ -47,17 +50,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await Navigator.pushReplacementNamed(context, AppRoutes.login);
       return;
     }
-    final (devices, sensors) = await (
-      widget.devices.fetchAll(user.email),
-      widget.sensors.latest(),
-    ).wait;
+    final devices = await widget.devices.fetchAll(user.email);
     if (!mounted) return;
     setState(() {
       _user = user;
       _devices = devices;
-      _sensors = sensors;
       _loading = false;
     });
+  }
+
+  Future<void> _warnIfOffline() async {
+    if (await widget.network.isOnline() || !mounted) return;
+    await OfflineDialog.show(context);
   }
 
   Future<void> _add() async {
@@ -131,7 +135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : DashboardView(
-              sensors: _sensors,
+              sensorsSection: LiveSensorsSection(repository: widget.sensors),
               devices: _devices,
               onRefresh: _load,
               onToggle: (d, on) => _replace(d.copyWith(isOn: on)),

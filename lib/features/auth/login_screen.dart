@@ -1,6 +1,7 @@
 import 'package:greenhub/app/app_routes.dart';
 import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
+import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/domain/validators.dart';
 import 'package:greenhub/features/shared/theme/app_spacing.dart';
 import 'package:greenhub/features/shared/widgets/app_text_field.dart';
@@ -11,9 +12,10 @@ import 'package:greenhub/features/shared/widgets/loading_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.auth, super.key});
+  const LoginScreen({required this.auth, required this.network, super.key});
 
   final IAuthRepository auth;
+  final INetworkMonitor network;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -36,6 +38,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
+      if (!await widget.network.isOnline()) {
+        if (mounted) context.showError(offlineMessage);
+        return;
+      }
       await widget.auth.login(email: _email.text, password: _password.text);
       if (!mounted) return;
       await Navigator.pushReplacementNamed(context, AppRoutes.dashboard);

@@ -1,6 +1,7 @@
 import 'package:greenhub/app/app_routes.dart';
 import 'package:greenhub/domain/exceptions.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
+import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/domain/validators.dart';
 import 'package:greenhub/features/shared/theme/app_spacing.dart';
 import 'package:greenhub/features/shared/widgets/app_text_field.dart';
@@ -11,9 +12,14 @@ import 'package:greenhub/features/shared/widgets/loading_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({required this.auth, super.key});
+  const RegistrationScreen({
+    required this.auth,
+    required this.network,
+    super.key,
+  });
 
   final IAuthRepository auth;
+  final INetworkMonitor network;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -39,6 +45,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
+      if (!await widget.network.isOnline()) {
+        if (mounted) context.showError(offlineMessage);
+        return;
+      }
       await widget.auth.register(
         name: _name.text,
         email: _email.text,

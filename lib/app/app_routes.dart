@@ -16,12 +16,13 @@ abstract final class AppRoutes {
   static const profile = '/profile';
 
   static Map<String, WidgetBuilder> table(AppDependencies deps) => {
-    login: (_) => LoginScreen(auth: deps.auth),
-    register: (_) => RegistrationScreen(auth: deps.auth),
+    login: (_) => LoginScreen(auth: deps.auth, network: deps.network),
+    register: (_) => RegistrationScreen(auth: deps.auth, network: deps.network),
     dashboard: (_) => DashboardScreen(
       auth: deps.auth,
       devices: deps.devices,
       sensors: deps.sensors,
+      network: deps.network,
     ),
     profile: (_) => ProfileScreen(auth: deps.auth),
   };
