@@ -371,11 +371,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.0.0"
-      resolved-ref: "69bb5dc9df078252fcc17f8601d37b1e8d75dbd4"
+      ref: "v1.0.1"
+      resolved-ref: c402f308f67d9df0c33bdf0ea0b09acc47443b12
       url: "https://github.com/RenatMuzafarov/greenhub_flashlight.git"
     source: git
-    version: "1.0.0"
+    version: "1.0.1"
   hooks:
     dependency: transitive
     description:

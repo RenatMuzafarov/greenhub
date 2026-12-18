@@ -48,7 +48,7 @@ dependencies:
   greenhub_flashlight:
     git:
       url: https://github.com/RenatMuzafarov/greenhub_flashlight.git
-      ref: v1.0.0
+      ref: v1.0.1
   flutter_bloc: ^9.1.4
   get_it: ^9.3.0
   equatable: ^3.0.0
