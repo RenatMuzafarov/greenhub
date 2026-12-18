@@ -1,17 +1,38 @@
-# greenhub
+# GreenHub
 
-GreenHub — IoT-застосунок для розумної теплиці
+Мобільний застосунок на Flutter для моніторингу та керування «розумною
+теплицею» (IoT). Репозиторій ведеться в межах лабораторних робіт з дисципліни
+«Розроблення мобільних додатків».
 
-## Getting Started
+## Лабораторна робота №1 — інтерактивний лічильник
 
-This project is a starting point for a Flutter application.
+Екран лічильника з полем введення та валідацією:
 
-A few resources to get you started if this is your first Flutter project:
+| Введення | Результат |
+|----------|-----------|
+| ціле число (`5`, `-3`, `+12`) | додається до лічильника |
+| `Avada Kedavra` (точний збіг) | лічильник скидається до `0` |
+| будь-що інше (`abc`, `1.5`, порожньо) | стан не змінюється, показується SnackBar і текст помилки під полем |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Розбір введення винесено у чисту функцію `CounterCommand.parse`
+(`lib/counter/counter_command.dart`), яка повертає одну з трьох команд
+(`AddCommand`, `ResetCommand`, `InvalidCommand`) — sealed-ієрархія гарантує,
+що UI обробляє всі варіанти.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Запуск
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Перевірки якості
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos --fatal-warnings
+flutter test
+```
+
+Ті самі кроки автоматично виконує GitHub Actions
+(`.github/workflows/validation.yaml`) для кожного Pull Request у `main`.
