@@ -44,6 +44,11 @@ dependencies:
   connectivity_plus: ^7.3.2
   mqtt_client: ^10.14.0
   dio: ^5.11.1
+  # Власний нативний плагін (окремий репозиторій), підключений через git.
+  greenhub_flashlight:
+    git:
+      url: https://github.com/RenatMuzafarov/greenhub_flashlight.git
+      ref: v1.0.0
   flutter_bloc: ^9.1.4
   get_it: ^9.3.0
   equatable: ^3.0.0

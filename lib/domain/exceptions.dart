@@ -20,6 +20,11 @@ class NetworkException extends AppException {
   ]);
 }
 
+/// Функція недоступна на цьому пристрої чи платформі (напр., ліхтарик).
+class UnsupportedFeatureException extends AppException {
+  const UnsupportedFeatureException(super.message);
+}
+
 /// Сервер відповів кодом не 2xx.
 class ServerException extends AppException {
   const ServerException(super.message, {required this.statusCode});
