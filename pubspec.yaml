@@ -40,6 +40,9 @@ dependencies:
   path: ^1.9.1
   crypto: ^3.0.8
   uuid: ^4.7.0
+  flutter_secure_storage: ^11.2.0
+  connectivity_plus: ^7.3.2
+  mqtt_client: ^10.14.0
 
 dev_dependencies:
   flutter_test:
