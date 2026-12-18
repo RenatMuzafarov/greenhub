@@ -1,30 +1,33 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenhub/main.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:greenhub/main.dart';
+Future<void> _enter(WidgetTester tester, String text) async {
+  await tester.enterText(find.byKey(const Key('counterInput')), text);
+  await tester.tap(find.byKey(const Key('applyButton')));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('сценарій 1: число додається до лічильника', (tester) async {
+    await tester.pumpWidget(const GreenHubApp());
+    await _enter(tester, '5');
+    await _enter(tester, '-2');
+    expect(find.text('3'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
+  testWidgets('сценарій 2: Avada Kedavra обнуляє лічильник', (tester) async {
+    await tester.pumpWidget(const GreenHubApp());
+    await _enter(tester, '10');
+    await _enter(tester, 'Avada Kedavra');
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('сценарій 3: невалідне введення не змінює стан', (tester) async {
+    await tester.pumpWidget(const GreenHubApp());
+    await _enter(tester, '4');
+    await _enter(tester, '1.5');
+    expect(find.text('4'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }
