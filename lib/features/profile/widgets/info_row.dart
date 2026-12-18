@@ -1,4 +1,4 @@
-import 'package:greenhub/theme/app_colors.dart';
+import 'package:greenhub/features/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Рядок «іконка — підпис — значення» для екрана профілю.

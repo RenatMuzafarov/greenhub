@@ -34,6 +34,35 @@
   overflow. `test/responsive_test.dart` перевіряє 4 екрани × 4 розміри.
 * Усі дані — статичні заглушки (`lib/data/mock_data.dart`).
 
+## Лабораторна робота №3 — бізнес-логіка та локальне сховище
+
+Архітектура з трьох шарів:
+
+```
+lib/
+├── app/        # composition root (AppDependencies), маршрути, MaterialApp
+├── domain/     # моделі, контракти репозиторіїв, валідатори — без Flutter
+├── data/       # реалізації контрактів: SharedPreferences, SQLite, mock
+└── features/   # екрани та віджети (auth, dashboard, profile, shared)
+```
+
+* `IAuthRepository` → `LocalAuthRepository` (`SharedPreferencesAsync`);
+  пароль зберігається як SHA-256 із випадковою «сіллю», не у відкритому вигляді.
+* `IDeviceRepository` → `SqfliteDeviceRepository` (SQLite, таблиця `devices`,
+  індекс за власником).
+* Валідація (`domain/validators.dart`): email з `@` і доменом; пароль ≥ 8
+  символів, літери + цифри; ім'я без цифр; підтвердження пароля.
+* CRUD пристроїв на головному екрані: додавання й редагування (bottom sheet),
+  перемикання, видалення з підтвердженням; стан — `StatefulWidget` + `setState`.
+* Асинхронні операції з `CircularProgressIndicator` (`LoadingButton`).
+* Тести: валідатори, репозиторії (in-memory SharedPreferences, SQLite через
+  `sqflite_common_ffi`), віджет-тести на fake-репозиторіях та E2E-сценарій
+  `integration_test/auth_and_devices_test.dart` для реального емулятора:
+
+```bash
+flutter test integration_test -d <device-id>
+```
+
 ## Запуск
 
 ```bash

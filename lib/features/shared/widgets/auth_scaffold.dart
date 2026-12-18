@@ -1,7 +1,7 @@
-import 'package:greenhub/theme/app_colors.dart';
-import 'package:greenhub/theme/app_spacing.dart';
-import 'package:greenhub/widgets/app_logo.dart';
-import 'package:greenhub/widgets/responsive_center.dart';
+import 'package:greenhub/features/shared/theme/app_colors.dart';
+import 'package:greenhub/features/shared/theme/app_spacing.dart';
+import 'package:greenhub/features/shared/widgets/app_logo.dart';
+import 'package:greenhub/features/shared/widgets/responsive_center.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Спільний каркас для екранів входу та реєстрації.

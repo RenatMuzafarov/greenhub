@@ -1,5 +1,5 @@
-import 'package:greenhub/theme/app_colors.dart';
-import 'package:greenhub/theme/app_spacing.dart';
+import 'package:greenhub/features/shared/theme/app_colors.dart';
+import 'package:greenhub/features/shared/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Банер-підсумок стану теплиці у верхній частині головного екрана.

@@ -1,13 +1,13 @@
-import 'package:greenhub/models/user_profile.dart';
-import 'package:greenhub/theme/app_colors.dart';
-import 'package:greenhub/theme/app_spacing.dart';
+import 'package:greenhub/domain/models/user.dart';
+import 'package:greenhub/features/shared/theme/app_colors.dart';
+import 'package:greenhub/features/shared/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Аватар з ініціалами, ім'я та email користувача.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({required this.user, super.key});
 
-  final UserProfile user;
+  final User user;
 
   @override
   Widget build(BuildContext context) {
