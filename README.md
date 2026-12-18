@@ -154,6 +154,23 @@ dart run bin/server.dart          # http://0.0.0.0:8088/api
 * Тести кубітів — `bloc_test` (`test/cubits`), віджет-тести працюють на
   фейках, зареєстрованих у get_it.
 
+## Лабораторна робота №7 — власний нативний плагін
+
+Ліхтарик реалізовано окремим плагіном **`greenhub_flashlight`** (окремий
+репозиторій) і підключено як git-залежність з тегом `v1.0.0`:
+
+* Kotlin + Camera2 `CameraManager.setTorchMode`, перевірка
+  `FEATURE_CAMERA_FLASH`, `TorchCallback`, вимкнення при закритті;
+* типобезпечний канал Dart ↔ Kotlin (Pigeon);
+* iOS / Web → `FlashlightException(unsupportedPlatform)`, а не краш.
+
+У застосунку: `IFlashlight` (домен) → `PluginFlashlight` (адаптер) →
+`FlashlightCubit` → віджет `FlashlightEasterEgg`.
+
+**Пасхалка:** довге натискання на листок у картці «Моя теплиця» вмикає
+ліхтарик (нічний огляд рослин); значок стає жовтим ліхтариком. Якщо
+спалаху немає або платформа не Android — діалог «Ліхтарик недоступний».
+
 ## Запуск
 
 ```bash
