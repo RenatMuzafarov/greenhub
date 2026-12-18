@@ -63,6 +63,37 @@ lib/
 flutter test integration_test -d <device-id>
 ```
 
+## Лабораторна робота №4 — сесія, MQTT і стан мережі
+
+* **Сесія та автологін.** Після входу створюється `Session` (випадковий
+  токен 256 біт + термін дії 30 днів) і зберігається у
+  `flutter_secure_storage` (Android Keystore / iOS Keychain). При запуску
+  `main()` перевіряє сесію і одразу відкриває головний екран; прострочена
+  сесія видаляється. Вихід — лише після діалогу підтвердження.
+* **MQTT.** `MqttSensorRepository` підписується на
+  `greenhub/gh-7d2c/sensor/+` (брокер `broker.hivemq.com:1883`), розбирає
+  повідомлення (`SensorMessageParser`, число або JSON) і віддає потік
+  `Stream<SensorReading>` та стан підключення. Після втрати мережі —
+  автоматичне перепідключення; якщо перше підключення не вдалося — повтор
+  через 2, 4, 8 … 30 с.
+* **Мережа.** `ConnectivityNetworkMonitor` = `connectivity_plus` + реальна
+  перевірка DNS (Wi-Fi без Інтернету теж вважається офлайном). Без мережі:
+  червона плашка на всіх екранах, вхід/реєстрація блокуються, а автологін
+  працює з попередженням «Офлайн-режим».
+* Усі `StreamSubscription` скасовуються в `dispose()`; `print` не
+  використовується (лінтер `avoid_print`), лише `dart:developer` `log`.
+
+Імітатор датчиків (Python, `paho-mqtt`):
+
+```bash
+pip install paho-mqtt
+python tools/sensor_publisher.py            # нормальні значення
+python tools/sensor_publisher.py --alarm    # перегрів, «Поза нормою!»
+```
+
+Параметри брокера можна змінити під час збирання:
+`--dart-define=MQTT_HOST=... --dart-define=MQTT_TOPIC_PREFIX=...`.
+
 ## Запуск
 
 ```bash
