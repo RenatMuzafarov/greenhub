@@ -9,6 +9,7 @@ import 'package:greenhub/domain/models/session.dart';
 import 'package:greenhub/domain/models/user.dart';
 import 'package:greenhub/domain/repositories/auth_repository.dart';
 import 'package:greenhub/domain/repositories/device_repository.dart';
+import 'package:greenhub/domain/services/flashlight.dart';
 import 'package:greenhub/domain/services/network_monitor.dart';
 import 'package:greenhub/domain/services/session_storage.dart';
 import 'package:greenhub/features/session/session_cubit.dart';
@@ -130,18 +131,36 @@ class InMemorySessionStorage implements ISessionStorage {
   Future<void> clear() async => session = null;
 }
 
+/// Ліхтарик без заліза: або перемикається, або «недоступний».
+class FakeFlashlight implements IFlashlight {
+  FakeFlashlight({this.supported = true});
+
+  bool supported;
+  bool on = false;
+
+  @override
+  Future<bool> toggle() async {
+    if (!supported) {
+      throw const UnsupportedFeatureException('Немає спалаху');
+    }
+    return on = !on;
+  }
+}
+
 /// Фейки, зареєстровані в get_it замість справжніх сервісів.
 class Fakes {
   Fakes({User? signedIn, bool online = true, IDeviceRepository? devices})
     : auth = FakeAuthRepository(signedIn: signedIn),
       devices = devices ?? FakeDeviceRepository(),
       sensors = MockSensorRepository(),
-      network = FakeNetworkMonitor(online: online);
+      network = FakeNetworkMonitor(online: online),
+      flashlight = FakeFlashlight();
 
   final FakeAuthRepository auth;
   final IDeviceRepository devices;
   final MockSensorRepository sensors;
   final FakeNetworkMonitor network;
+  final FakeFlashlight flashlight;
 }
 
 /// Скидає get_it, реєструє фейки й кубіти, відновлює сесію.
@@ -159,6 +178,7 @@ Future<Fakes> setUpFakes({
     auth: fakes.auth,
     devices: fakes.devices,
     sensors: fakes.sensors,
+    flashlight: fakes.flashlight,
   );
   await getIt<SessionCubit>().restore();
   return fakes;
